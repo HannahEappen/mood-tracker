@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Mood Tracker</title>
+  <style>
+    /* Reset default margins and use a nice font */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      /* Center everything in the viewport */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+    }
+
+    h1 {
+      color: #2d3748;
+      margin-bottom: 0.5rem;
+      font-size: 1.75rem;
+    }
+
+    .subtitle {
+      color: #718096;
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+    }
+
+    /* Container for the mood buttons */
+    .mood-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+
+    /* Each mood is a big clickable button */
+    .mood-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1.25rem 1.5rem;
+      font-size: 2.5rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    }
+
+    .mood-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border-color: #cbd5e0;
+    }
+
+    /* Highlight when this mood is selected */
+    .mood-btn.selected {
+      border-color: #4299e1;
+      background: #ebf8ff;
+      box-shadow: 0 4px 12px rgba(66, 153, 225, 0.25);
+    }
+
+    .mood-btn .label {
+      font-size: 0.85rem;
+      color: #4a5568;
+      font-weight: 500;
+    }
+
+    /* Message shown after clicking a mood */
+    .message {
+      min-height: 2.5rem;
+      margin-bottom: 2rem;
+      font-size: 1.1rem;
+      color: #2d3748;
+      text-align: center;
+    }
+
+    .message.empty {
+      color: #a0aec0;
+    }
+
+    /* Small text showing when the last mood was selected */
+    .message-time {
+      font-size: 0.8rem;
+      color: #718096;
+      margin-top: 0.25rem;
+      margin-bottom: 2rem;
+      min-height: 1.25rem;
+    }
+
+    /* Summary section with counts */
+    .summary {
+      width: 100%;
+      max-width: 400px;
+      padding: 1.25rem;
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .summary h2 {
+      font-size: 1rem;
+      color: #4a5568;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .summary-list {
+      list-style: none;
+    }
+
+    .summary-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 0.95rem;
+    }
+
+    .summary-list li:last-child {
+      border-bottom: none;
+    }
+
+    .summary-list .count {
+      font-weight: 600;
+      color: #4299e1;
+    }
+
+    /* Reset button below the summary */
+    .reset-btn {
+      margin-top: 1.5rem;
+      padding: 0.6rem 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #718096;
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .reset-btn:hover {
+      background: #edf2f7;
+      color: #4a5568;
+    }
+  </style>
+</head>
+<body>
+  <h1>Daily Mood Tracker</h1>
+  <p class="subtitle">How are you feeling? Click a mood below.</p>
+
+  <!-- Big buttons for each mood (emoji + label) -->
+  <div class="mood-buttons">
+    <button type="button" class="mood-btn" data-mood="very-happy" data-message="You're feeling very happy today!">
+      <span class="emoji">😄</span>
+      <span class="label">Very Happy</span>
+    </button>
+    <button type="button" class="mood-btn" data-mood="happy" data-message="You're feeling happy today!">
+      <span class="emoji">🙂</span>
+      <span class="label">Happy</span>
+    </button>
+    <button type="button" class="mood-btn" data-mood="neutral" data-message="You're feeling neutral today.">
+      <span class="emoji">😐</span>
+      <span class="label">Neutral</span>
+    </button>
+    <button type="button" class="mood-btn" data-mood="sad" data-message="You're feeling sad today.">
+      <span class="emoji">😢</span>
+      <span class="label">Sad</span>
+    </button>
+    <button type="button" class="mood-btn" data-mood="very-sad" data-message="You're feeling very sad today.">
+      <span class="emoji">😭</span>
+      <span class="label">Very Sad</span>
+    </button>
+  </div>
+
+  <!-- This paragraph will show the "You're feeling X today!" message -->
+  <p class="message empty" id="message">Click a mood above to see your message here.</p>
+  <p class="message-time" id="message-time"></p>
+
+  <!-- Summary of how many times each mood was clicked this session -->
+  <section class="summary">
+    <h2>Session summary</h2>
+    <ul class="summary-list" id="summary-list">
+      <li><span>Very Happy</span> <span class="count" id="count-very-happy">0</span></li>
+      <li><span>Happy</span> <span class="count" id="count-happy">0</span></li>
+      <li><span>Neutral</span> <span class="count" id="count-neutral">0</span></li>
+      <li><span>Sad</span> <span class="count" id="count-sad">0</span></li>
+      <li><span>Very Sad</span> <span class="count" id="count-very-sad">0</span></li>
+    </ul>
+    <button type="button" class="reset-btn" id="reset-btn">Reset</button>
+  </section>
+
+  <script>
+    // --- Store how many times each mood was clicked (only for this session) ---
+    const counts = {
+      'very-happy': 0,
+      'happy': 0,
+      'neutral': 0,
+      'sad': 0,
+      'very-sad': 0
+    };
+
+    // Get references to the message area, timestamp line, and all mood buttons
+    const messageEl = document.getElementById('message');
+    const messageTimeEl = document.getElementById('message-time');
+    const moodButtons = document.querySelectorAll('.mood-btn');
+
+    // Add a click listener to each mood button
+    moodButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        // Which mood was clicked? (from the data-mood attribute)
+        const mood = this.getAttribute('data-mood');
+        const message = this.getAttribute('data-message');
+
+        // 1. Remove "selected" from every button, then add it to the clicked one
+        moodButtons.forEach(function (b) {
+          b.classList.remove('selected');
+        });
+        this.classList.add('selected');
+
+        // 2. Show the message (e.g. "You're feeling happy today!")
+        messageEl.textContent = message;
+        messageEl.classList.remove('empty');
+
+        // 3. Show "Last mood selected at HH:MM" using current time
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        messageTimeEl.textContent = 'Last mood selected at ' + hours + ':' + minutes;
+
+        // 4. Increase the count for this mood and update the summary
+        counts[mood] += 1;
+        document.getElementById('count-' + mood).textContent = counts[mood];
+      });
+    });
+
+    // Reset button: clear counts, remove highlight, and reset message
+    document.getElementById('reset-btn').addEventListener('click', function () {
+      // Clear all counts in our data
+      const moodKeys = ['very-happy', 'happy', 'neutral', 'sad', 'very-sad'];
+      moodKeys.forEach(function (mood) {
+        counts[mood] = 0;
+        document.getElementById('count-' + mood).textContent = '0';
+      });
+      // Remove selected highlight from all mood buttons
+      moodButtons.forEach(function (b) {
+        b.classList.remove('selected');
+      });
+      // Reset the message to the initial placeholder and clear the timestamp
+      messageEl.textContent = 'Click a mood above to see your message here.';
+      messageEl.classList.add('empty');
+      messageTimeEl.textContent = '';
+    });
+  </script>
+</body>
+</html>
